@@ -19,8 +19,7 @@
     "solutionSummary": "FROM nginx:alpine",
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -45,8 +44,7 @@
     "hint": "Ajoutez une ligne `EXPOSE 8080` après WORKDIR ou COPY.",
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -70,8 +68,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -95,8 +92,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -120,8 +116,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -148,8 +143,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -173,8 +167,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -198,8 +191,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -223,8 +215,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -248,8 +239,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -273,8 +263,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -298,8 +287,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -323,8 +311,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -348,8 +335,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -373,8 +359,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -404,8 +389,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -435,8 +419,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -460,8 +443,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -485,8 +467,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -510,8 +491,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -539,8 +519,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -564,8 +543,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -589,8 +567,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -614,8 +591,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]
@@ -639,8 +615,7 @@
     ],
     "templateId": "docker",
     "runtime": {
-      "kind": "remote",
-      "image": "docker-in-docker",
+      "kind": "simulated",
       "capabilities": [
         "docker"
       ]

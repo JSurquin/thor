@@ -216,6 +216,36 @@ services:
 .git
 *.md
 `,
+      "/package.json": `{
+  "name": "thor-lab",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node index.js",
+    "build": "node -e \\"process.stdout.write('build ok')\\""
+  }
+}
+`,
+      "/package-lock.json": `{
+  "name": "thor-lab",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "thor-lab",
+      "version": "1.0.0"
+    }
+  }
+}
+`,
+      "/index.js": `const http = require("http");
+
+http.createServer((_req, res) => {
+  res.end("ok");
+}).listen(3000);
+`,
+      "/.env": `NODE_ENV=production
+`,
       "/README.md": `# Projet Docker
 
 Lancement :

@@ -90,6 +90,7 @@ export const es: Messages = {
     patternMismatch: (file) =>
       `El contenido de ${file} no coincide con el patrón esperado.`,
     invalidRegex: (file) => `Patrón regex inválido para ${file}.`,
+    dockerBuildOk: "Build terminado: el registro no contiene ningún error.",
   },
   exercises: {
     pageTitle: "Ejercicios de código",
@@ -202,5 +203,12 @@ export const es: Messages = {
       `Sesión lista (${sessionId}). Conexión de terminal pendiente.`,
     terminalPlaceholder:
       "El terminal WebSocket (xterm.js) aparecerá aquí al conectar el orquestador Azure/AWS.",
+  },
+  dockerBuild: {
+    header: "Build Docker — registro BuildKit",
+    hint: "El mismo recorrido que un docker build local: lectura del Dockerfile, envío del contexto, capas y exportación de la imagen. Aquí no hay demonio: Vercel no construye la imagen de verdad.",
+    run: "Lanzar el build",
+    running: "Build en curso",
+    prompt: (command) => command,
   },
 };

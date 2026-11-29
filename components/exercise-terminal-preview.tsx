@@ -6,10 +6,19 @@ import {
   exerciseUsesTerminalPreview,
 } from "@/lib/lab-runtime";
 import { BashTerminalPreview } from "@/components/bash-terminal-preview";
+import { DockerBuildPreview } from "@/components/docker-build-preview";
 import { RemoteLabTerminalPreview } from "@/components/remote-lab-terminal-preview";
 import { useLocale } from "@/components/locale-provider";
 
-export function ExerciseTerminalPreview({ exercise }: { exercise: Exercise }) {
+export function ExerciseTerminalPreview({
+  exercise,
+  files,
+  buildToken,
+}: {
+  exercise: Exercise;
+  files: Record<string, string>;
+  buildToken: number;
+}) {
   const { messages } = useLocale();
   const runtime = resolveExerciseRuntime(exercise);
 
@@ -32,6 +41,16 @@ export function ExerciseTerminalPreview({ exercise }: { exercise: Exercise }) {
       <RemoteLabTerminalPreview
         exerciseId={exercise.id}
         runtime={runtime}
+      />
+    );
+  }
+
+  if (exercise.templateId === "docker") {
+    return (
+      <DockerBuildPreview
+        exercise={exercise}
+        files={files}
+        buildToken={buildToken}
       />
     );
   }

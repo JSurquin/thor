@@ -89,6 +89,7 @@ export const pl: Messages = {
     patternMismatch: (file) =>
       `Zawartość pliku ${file} nie pasuje do oczekiwanego wzorca.`,
     invalidRegex: (file) => `Nieprawidłowy wzorzec regex dla ${file}.`,
+    dockerBuildOk: "Build zakończony: dziennik nie zawiera żadnego błędu.",
   },
   exercises: {
     pageTitle: "Ćwiczenia programistyczne",
@@ -200,5 +201,12 @@ export const pl: Messages = {
       `Sesja gotowa (${sessionId}). Połączenie terminala w przygotowaniu.`,
     terminalPlaceholder:
       "Terminal WebSocket (xterm.js) pojawi się tutaj po podłączeniu orchestratora Azure/AWS.",
+  },
+  dockerBuild: {
+    header: "Build Dockera — dziennik BuildKit",
+    hint: "Ten sam przebieg co lokalne docker build: odczyt Dockerfile, wysłanie kontekstu, warstwy i eksport obrazu. Demon tu nie działa, Vercel nie buduje obrazu naprawdę.",
+    run: "Uruchom build",
+    running: "Build w toku",
+    prompt: (command) => command,
   },
 };

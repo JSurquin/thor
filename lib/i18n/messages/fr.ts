@@ -90,6 +90,7 @@ export const fr: Messages = {
     patternMismatch: (file) =>
       `Le contenu de ${file} ne correspond pas au motif attendu.`,
     invalidRegex: (file) => `Motif regex invalide pour ${file}.`,
+    dockerBuildOk: "Build terminé : le journal ne contient aucune erreur.",
   },
   exercises: {
     pageTitle: "Exercices de code",
@@ -201,5 +202,12 @@ export const fr: Messages = {
       `Session prête (${sessionId}). Connexion terminal à brancher.`,
     terminalPlaceholder:
       "Le terminal WebSocket (xterm.js) sera affiché ici une fois l’orchestrateur Azure/AWS connecté.",
+  },
+  dockerBuild: {
+    header: "Build Docker — journal BuildKit",
+    hint: "Même déroulé qu’un docker build local : lecture du Dockerfile, envoi du contexte, calques, puis export de l’image. Aucun démon ne tourne ici, Vercel ne construit pas l’image pour de vrai.",
+    run: "Lancer le build",
+    running: "Build en cours",
+    prompt: (command) => command,
   },
 };

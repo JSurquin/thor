@@ -13,6 +13,7 @@ import kubernetesData from "@/data/exercises-kubernetes.json";
 import suzRancherData from "@/data/exercises-suz-rancher.json";
 import { TEMPLATES, type TemplateId } from "./templates";
 import { BASH_TERMINAL_SHELL_JS } from "./bash-exercise-assets";
+import { dockerBuildMode, exerciseChecksDockerBuild, lintDockerProject } from "./docker-build";
 import {
   resolveExerciseRuntime,
   exerciseUsesTerminalPreview,
@@ -145,6 +146,14 @@ export function validateExerciseWithMessages(
   msg: ValidationMessages
 ): ValidationResult[] {
   const results: ValidationResult[] = [];
+  if (exerciseChecksDockerBuild(exercise)) {
+    const report = lintDockerProject(files, dockerBuildMode(exercise));
+    results.push(
+      report.ok
+        ? { ok: true, message: msg.dockerBuildOk }
+        : { ok: false, message: report.error ?? msg.dockerBuildOk }
+    );
+  }
   for (const rule of exercise.validation) {
     const content = getExerciseFileContent(files, rule.file);
     if (rule.type === "contains") {

@@ -20,6 +20,7 @@ export interface ValidationMessages {
   mustNotContain: (substring: string, file: string) => string;
   patternMismatch: (file: string) => string;
   invalidRegex: (file: string) => string;
+  dockerBuildOk: string;
 }
 
 export interface Messages {
@@ -180,5 +181,12 @@ export interface Messages {
     startError: string;
     sessionReady: (sessionId: string) => string;
     terminalPlaceholder: string;
+  };
+  dockerBuild: {
+    header: string;
+    hint: string;
+    run: string;
+    running: string;
+    prompt: (command: string) => string;
   };
 }

@@ -70,7 +70,7 @@ export function ExerciseCorrectionPanel({
         className="h-1 mb-3"
         aria-hidden
       />
-      <ul className="space-y-2 max-h-40 overflow-auto">
+      <ul className="space-y-2 max-h-64 overflow-auto">
         {results.slice(0, visibleCount).map((r, i) => (
           <li
             key={`${i}-${r.message}`}
@@ -83,7 +83,7 @@ export function ExerciseCorrectionPanel({
             ) : (
               <XCircleIcon className="size-4 shrink-0 mt-0.5" aria-hidden />
             )}
-            <span>{r.message}</span>
+            <span className="whitespace-pre-wrap">{r.message}</span>
           </li>
         ))}
       </ul>

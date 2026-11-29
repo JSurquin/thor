@@ -192,6 +192,7 @@ function ExerciseWorkspaceInner({
   const [validationResults, setValidationResults] = useState<
     import("@/lib/exercises").ValidationResult[] | null
   >(null);
+  const [dockerBuildToken, setDockerBuildToken] = useState(0);
   const [helpOpen, setHelpOpen] = useState(false);
   const [hintOpen, setHintOpen] = useState(false);
   const [solutionConfirmOpen, setSolutionConfirmOpen] = useState(false);
@@ -337,6 +338,9 @@ function ExerciseWorkspaceInner({
   const handleValidate = useCallback(() => {
     const results = validateExercise(exercise, files, locale);
     setValidationResults(results);
+    if (exercise.templateId === "docker" && exercise.id.startsWith("docker")) {
+      setDockerBuildToken((value) => value + 1);
+    }
     if (isLargeScreen) {
       window.requestAnimationFrame(() => {
         correctionPanelRef.current?.scrollIntoView({
@@ -384,7 +388,13 @@ function ExerciseWorkspaceInner({
 
   const previewContent = useMemo(() => {
     if (hasTerminalPreview) {
-      return <ExerciseTerminalPreview exercise={exercise} />;
+      return (
+        <ExerciseTerminalPreview
+          exercise={exercise}
+          files={files}
+          buildToken={dockerBuildToken}
+        />
+      );
     }
     if (hasSandpack) {
       return (
@@ -419,6 +429,7 @@ function ExerciseWorkspaceInner({
     isDark,
     t.noPreview,
     exercise,
+    dockerBuildToken,
   ]);
 
   const tabs: { id: Panel; label: string; icon: React.ReactNode }[] = [

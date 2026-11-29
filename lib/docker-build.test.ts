@@ -1,0 +1,218 @@
+import { describe, expect, it } from "vitest";
+import { TEMPLATES } from "./templates";
+import { getExerciseById, getExerciseInitialFiles, isExerciseValid, validateExercise } from "./exercises";
+import { dockerBuildMode, lintDockerProject } from "./docker-build";
+
+const context = {
+  "/package.json": `{
+  "name": "thor-lab",
+  "version": "1.0.0",
+  "scripts": { "start": "node index.js", "build": "node -e \\"process.stdout.write('build ok')\\"" }
+}
+`,
+  "/package-lock.json": `{ "name": "thor-lab", "lockfileVersion": 3, "packages": { "": { "name": "thor-lab", "version": "1.0.0" } } }\n`,
+  "/index.js": "console.log('ok');\n",
+  "/.env": "NODE_ENV=production\n",
+};
+
+function textOf(report: { lines: { text: string }[] }) {
+  return report.lines.map((line) => line.text).join("\n");
+}
+
+describe("lintDockerProject image", () => {
+  it("rejoue un build BuildKit réussi pour le Dockerfile de départ", () => {
+    const report = lintDockerProject(
+      { ...context, "/Dockerfile": TEMPLATES.docker.files["/Dockerfile"] ?? "", "/.dockerignore": TEMPLATES.docker.files["/.dockerignore"] ?? "" },
+      "image"
+    );
+    expect(report.ok, report.error).toBe(true);
+    const log = textOf(report);
+    expect(log).toContain("etudiant@thor:/lab$ docker build -t thor-lab:latest .");
+    expect(log).toContain('#0 building with "default" instance using docker driver');
+    expect(log).toContain("load metadata for docker.io/library/node:20-alpine");
+    expect(log).toContain("RUN npm ci --omit=dev");
+    expect(log).toContain("naming to docker.io/library/thor-lab:latest done");
+  });
+
+  it("affiche le cadre d'erreur BuildKit pour une instruction inconnue", () => {
+    const report = lintDockerProject(
+      {
+        ...context,
+        "/Dockerfile": "FROM node:20-alpine\n\nWORKDIR /app\n\nRUNN npm ci\n",
+      },
+      "image"
+    );
+    expect(report.ok).toBe(false);
+    expect(report.error).toContain("unknown instruction: RUNN");
+    expect(textOf(report)).toContain(">>> RUNN npm ci");
+    expect(textOf(report)).toContain("ERROR: failed to solve:");
+  });
+
+  it("échoue comme Docker si COPY ne trouve pas la source", () => {
+    const report = lintDockerProject(
+      {
+        ...context,
+        "/Dockerfile": "FROM nginx:alpine\nCOPY missing.txt /usr/share/nginx/html/\n",
+      },
+      "image"
+    );
+    expect(report.ok).toBe(false);
+    expect(report.error).toContain('"/missing.txt": not found');
+  });
+
+  it("refuse npm ci sans package-lock.json dans le contexte", () => {
+    const report = lintDockerProject(
+      {
+        "/package.json": context["/package.json"],
+        "/Dockerfile": "FROM node:20-alpine\nWORKDIR /app\nCOPY package.json ./\nRUN npm ci\n",
+      },
+      "image"
+    );
+    expect(report.ok).toBe(false);
+    expect(textOf(report)).toContain("package-lock.json");
+    expect(textOf(report)).toContain("exit code: 1");
+  });
+});
+
+describe("lintDockerProject compose", () => {
+  it("build le service app du compose de départ", () => {
+    const report = lintDockerProject(
+      {
+        ...context,
+        "/Dockerfile": TEMPLATES.docker.files["/Dockerfile"] ?? "",
+        "/.dockerignore": TEMPLATES.docker.files["/.dockerignore"] ?? "",
+        "/docker-compose.yml": TEMPLATES.docker.files["/docker-compose.yml"] ?? "",
+      },
+      "compose"
+    );
+    expect(report.ok, report.error).toBe(true);
+    const log = textOf(report);
+    expect(log).toContain("etudiant@thor:/lab$ docker compose build");
+    expect(log).toContain("the attribute `version` is obsolete");
+    expect(log).toContain("naming to docker.io/library/lab-app:latest");
+  });
+
+  it("refuse un tab comme le parseur YAML de Compose", () => {
+    const report = lintDockerProject(
+      {
+        "/docker-compose.yml": "services:\n\tapp:\n\t\timage: nginx:alpine\n",
+      },
+      "compose"
+    );
+    expect(report.ok).toBe(false);
+    expect(report.error).toContain("tab character");
+  });
+
+  it("rejoue le cadre Dockerfile quand Compose échoue à résoudre l'image", () => {
+    const report = lintDockerProject(
+      {
+        ...context,
+        "/Dockerfile": "FROM node:20-alpine\nFOOBAR 1\n",
+        "/docker-compose.yml": "services:\n  app:\n    build: .\n",
+      },
+      "compose"
+    );
+    const log = textOf(report);
+    expect(report.ok).toBe(false);
+    expect(log).toContain("unknown instruction: FOOBAR");
+    expect(log).toContain(">>>");
+    expect(log).not.toContain("FINISHED");
+  });
+
+  it("refuse un depends_on vers un service absent", () => {
+    const report = lintDockerProject(
+      {
+        ...context,
+        "/Dockerfile": "FROM node:20-alpine\nWORKDIR /app\n",
+        "/docker-compose.yml": "services:\n  app:\n    image: node:20-alpine\n    depends_on:\n      - db\n",
+      },
+      "compose"
+    );
+    expect(report.ok).toBe(false);
+    expect(report.error).toContain('undefined service "db"');
+  });
+
+  it("accepte depends_on quand le service existe", () => {
+    const report = lintDockerProject(
+      {
+        "/docker-compose.yml": "services:\n  app:\n    image: node:20-alpine\n    depends_on:\n      - db\n  db:\n    image: postgres:16-alpine\n",
+      },
+      "compose"
+    );
+    expect(report.ok, report.error).toBe(true);
+    expect(textOf(report)).toContain("No services to build");
+  });
+
+  it("refuse env_file si le fichier n'est pas dans le projet", () => {
+    const report = lintDockerProject(
+      {
+        "/docker-compose.yml": "services:\n  app:\n    image: node:20-alpine\n    env_file: .env\n",
+      },
+      "compose"
+    );
+    expect(report.ok).toBe(false);
+    expect(report.error).toContain("env file .env not found");
+  });
+});
+
+describe("exercices docker du catalogue", () => {
+  it("fait échouer le fichier de départ et réussir la correction, build compris", () => {
+    const ex = getExerciseById("docker-run-npm-ci")!;
+    const initial = getExerciseInitialFiles(ex);
+    expect(isExerciseValid(validateExercise(ex, initial))).toBe(false);
+    const solved = {
+      ...initial,
+      "/Dockerfile": initial["/Dockerfile"]!.replace("RUN npm install", "RUN npm ci"),
+    };
+    const results = validateExercise(ex, solved);
+    expect(isExerciseValid(results), JSON.stringify(results)).toBe(true);
+    expect(results.some((result) => result.ok && result.message?.includes("Build"))).toBe(true);
+  });
+
+  it("le fichier de départ de chaque exercice docker/compose build déjà", () => {
+    const ids = [
+      "docker-from-alpine",
+      "docker-expose-port",
+      "docker-workdir-custom",
+      "docker-env-node-env",
+      "docker-cmd-node",
+      "docker-run-npm-ci",
+      "docker-user-nonroot",
+      "docker-healthcheck",
+      "docker-multistage",
+      "docker-label-maintainer",
+      "docker-arg-version",
+      "docker-entrypoint",
+      "docker-compose-port-8080",
+      "docker-compose-volume",
+      "docker-compose-env-file",
+      "docker-compose-depends-on",
+      "docker-compose-network",
+      "docker-compose-restart",
+      "docker-compose-redis",
+      "dockerignore-env",
+      "docker-copy-package-first",
+      "docker-stop-signal",
+      "docker-compose-healthcheck",
+      "docker-compose-profiles",
+      "docker-compose-build-args",
+    ];
+    for (const id of ids) {
+      const exercise = getExerciseById(id);
+      expect(exercise, id).toBeDefined();
+      const report = lintDockerProject(getExerciseInitialFiles(exercise!), dockerBuildMode(exercise!));
+      expect(report.ok, `${id}: ${report.error}\n${report.lines.map((line) => line.text).join("\n")}`).toBe(true);
+    }
+  });
+
+  it("le compose de départ build, et un port 8080 aussi", () => {
+    const ex = getExerciseById("docker-compose-port-8080")!;
+    const initial = getExerciseInitialFiles(ex);
+    expect(lintDockerProject(initial, "compose").ok).toBe(true);
+    const solved = {
+      ...initial,
+      "/docker-compose.yml": initial["/docker-compose.yml"]!.replace('"3000:3000"', '"8080:8080"'),
+    };
+    expect(isExerciseValid(validateExercise(ex, solved))).toBe(true);
+  });
+});

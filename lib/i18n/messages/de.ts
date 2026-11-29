@@ -90,6 +90,7 @@ export const de: Messages = {
     patternMismatch: (file) =>
       `Der Inhalt von ${file} entspricht nicht dem erwarteten Muster.`,
     invalidRegex: (file) => `Ungültiges Regex-Muster für ${file}.`,
+    dockerBuildOk: "Build abgeschlossen: das Protokoll enthält keinen Fehler.",
   },
   exercises: {
     pageTitle: "Programmierübungen",
@@ -200,5 +201,12 @@ export const de: Messages = {
       `Sitzung bereit (${sessionId}). Terminalverbindung folgt.`,
     terminalPlaceholder:
       "Das WebSocket-Terminal (xterm.js) erscheint hier nach Anbindung an Azure/AWS.",
+  },
+  dockerBuild: {
+    header: "Docker-Build — BuildKit-Protokoll",
+    hint: "Gleicher Ablauf wie ein lokales docker build: Dockerfile lesen, Kontext senden, Layer, dann Image exportieren. Hier läuft kein Daemon, Vercel baut das Image nicht wirklich.",
+    run: "Build starten",
+    running: "Build läuft",
+    prompt: (command) => command,
   },
 };
