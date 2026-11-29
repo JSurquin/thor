@@ -7,6 +7,7 @@ import {
 } from "@/lib/lab-runtime";
 import { BashTerminalPreview } from "@/components/bash-terminal-preview";
 import { DockerBuildPreview } from "@/components/docker-build-preview";
+import { KubectlApplyPreview } from "@/components/kubectl-apply-preview";
 import { RemoteLabTerminalPreview } from "@/components/remote-lab-terminal-preview";
 import { useLocale } from "@/components/locale-provider";
 
@@ -53,6 +54,10 @@ export function ExerciseTerminalPreview({
         buildToken={buildToken}
       />
     );
+  }
+
+  if (exercise.templateId === "kubernetes" && exercise.id.startsWith("k8s-")) {
+    return <KubectlApplyPreview files={files} buildToken={buildToken} />;
   }
 
   return <BashTerminalPreview />;

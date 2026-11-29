@@ -338,7 +338,10 @@ function ExerciseWorkspaceInner({
   const handleValidate = useCallback(() => {
     const results = validateExercise(exercise, files, locale);
     setValidationResults(results);
-    if (exercise.templateId === "docker" && exercise.id.startsWith("docker")) {
+    if (
+      (exercise.templateId === "docker" && exercise.id.startsWith("docker")) ||
+      (exercise.templateId === "kubernetes" && exercise.id.startsWith("k8s-"))
+    ) {
       setDockerBuildToken((value) => value + 1);
     }
     if (isLargeScreen) {

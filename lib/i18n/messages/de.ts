@@ -91,6 +91,7 @@ export const de: Messages = {
       `Der Inhalt von ${file} entspricht nicht dem erwarteten Muster.`,
     invalidRegex: (file) => `Ungültiges Regex-Muster für ${file}.`,
     dockerBuildOk: "Build abgeschlossen: das Protokoll enthält keinen Fehler.",
+    kubectlApplyOk: "Apply abgeschlossen: der Cluster hat die Manifeste akzeptiert.",
   },
   exercises: {
     pageTitle: "Programmierübungen",
@@ -207,6 +208,13 @@ export const de: Messages = {
     hint: "Gleicher Ablauf wie ein lokales docker build: Dockerfile lesen, Kontext senden, Layer, dann Image exportieren. Hier läuft kein Daemon, Vercel baut das Image nicht wirklich.",
     run: "Build starten",
     running: "Build läuft",
+    prompt: (command) => command,
+  },
+  kubectlApply: {
+    header: "kubectl apply — Cluster-Protokoll",
+    hint: "Gleicher Ablauf wie kubectl apply -f . auf einem kind- oder RKE2-Cluster: Manifeste lesen, API prüfen, Objekte anlegen. Hier läuft kein Cluster, Vercel wendet die Objekte nicht wirklich an.",
+    run: "kubectl apply starten",
+    running: "Apply läuft",
     prompt: (command) => command,
   },
 };

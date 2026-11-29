@@ -17,7 +17,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -42,7 +42,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -67,7 +67,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -92,7 +92,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -123,7 +123,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -148,7 +148,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -173,7 +173,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -198,7 +198,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -223,7 +223,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -237,7 +237,10 @@
     "level": "debutant",
     "order": 209,
     "entryFile": "/deployment.yaml",
-    "instructions": "## Objectif\nAjoutez **namespace: dev** dans metadata du Deployment.",
+    "instructions": "## Objectif\nLe namespace **dev** est déjà décrit dans `00-namespace.yaml`. Dans `deployment.yaml`, ajoute **namespace: dev** sous **metadata** pour y placer l'application.",
+    "initialFiles": {
+      "/00-namespace.yaml": "apiVersion: v1\nkind: Namespace\nmetadata:\n  name: dev\n"
+    },
     "validation": [
       {
         "type": "contains",
@@ -248,7 +251,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -282,7 +285,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -307,7 +310,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -332,7 +335,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -360,7 +363,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -388,7 +391,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -416,7 +419,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -441,7 +444,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -472,7 +475,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -497,7 +500,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -528,7 +531,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -559,7 +562,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -584,7 +587,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -609,7 +612,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -634,7 +637,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"
@@ -665,7 +668,7 @@
     ],
     "templateId": "kubernetes",
     "runtime": {
-      "kind": "remote",
+      "kind": "simulated",
       "image": "kind-node",
       "capabilities": [
         "kubernetes"

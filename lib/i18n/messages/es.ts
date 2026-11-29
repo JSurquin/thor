@@ -91,6 +91,7 @@ export const es: Messages = {
       `El contenido de ${file} no coincide con el patrón esperado.`,
     invalidRegex: (file) => `Patrón regex inválido para ${file}.`,
     dockerBuildOk: "Build terminado: el registro no contiene ningún error.",
+    kubectlApplyOk: "Apply terminado: el clúster aceptó los manifiestos.",
   },
   exercises: {
     pageTitle: "Ejercicios de código",
@@ -209,6 +210,13 @@ export const es: Messages = {
     hint: "El mismo recorrido que un docker build local: lectura del Dockerfile, envío del contexto, capas y exportación de la imagen. Aquí no hay demonio: Vercel no construye la imagen de verdad.",
     run: "Lanzar el build",
     running: "Build en curso",
+    prompt: (command) => command,
+  },
+  kubectlApply: {
+    header: "kubectl apply — registro del clúster",
+    hint: "El mismo recorrido que kubectl apply -f . en un clúster kind o RKE2: lectura de los manifiestos, validación de la API y creación de los objetos. Aquí no hay clúster: Vercel no aplica los objetos de verdad.",
+    run: "Lanzar kubectl apply",
+    running: "Apply en curso",
     prompt: (command) => command,
   },
 };

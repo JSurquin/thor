@@ -153,7 +153,7 @@ export function exerciseUsesTerminalPreview(
   if (runtime.effectiveKind === "remote" || runtime.effectiveKind === "external") {
     return true;
   }
-  return templateId === "bash" || templateId === "docker";
+  return templateId === "bash" || templateId === "docker" || templateId === "kubernetes";
 }
 
 /** Sessions en mémoire (stub) — remplacé par Redis/DB + orchestrateur cloud. */

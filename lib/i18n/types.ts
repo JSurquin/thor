@@ -21,6 +21,7 @@ export interface ValidationMessages {
   patternMismatch: (file: string) => string;
   invalidRegex: (file: string) => string;
   dockerBuildOk: string;
+  kubectlApplyOk: string;
 }
 
 export interface Messages {
@@ -183,6 +184,13 @@ export interface Messages {
     terminalPlaceholder: string;
   };
   dockerBuild: {
+    header: string;
+    hint: string;
+    run: string;
+    running: string;
+    prompt: (command: string) => string;
+  };
+  kubectlApply: {
     header: string;
     hint: string;
     run: string;

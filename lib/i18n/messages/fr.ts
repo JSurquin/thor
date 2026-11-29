@@ -91,6 +91,7 @@ export const fr: Messages = {
       `Le contenu de ${file} ne correspond pas au motif attendu.`,
     invalidRegex: (file) => `Motif regex invalide pour ${file}.`,
     dockerBuildOk: "Build terminé : le journal ne contient aucune erreur.",
+    kubectlApplyOk: "Apply terminé : le cluster a accepté les manifestes.",
   },
   exercises: {
     pageTitle: "Exercices de code",
@@ -208,6 +209,13 @@ export const fr: Messages = {
     hint: "Même déroulé qu’un docker build local : lecture du Dockerfile, envoi du contexte, calques, puis export de l’image. Aucun démon ne tourne ici, Vercel ne construit pas l’image pour de vrai.",
     run: "Lancer le build",
     running: "Build en cours",
+    prompt: (command) => command,
+  },
+  kubectlApply: {
+    header: "kubectl apply — journal du cluster",
+    hint: "Même déroulé que kubectl apply -f . sur un cluster kind ou RKE2 : lecture des manifestes, validation de l’API, puis création des objets. Aucun cluster ne tourne ici, Vercel n’applique pas les objets pour de vrai.",
+    run: "Lancer kubectl apply",
+    running: "Apply en cours",
     prompt: (command) => command,
   },
 };

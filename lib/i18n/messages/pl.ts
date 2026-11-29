@@ -90,6 +90,7 @@ export const pl: Messages = {
       `Zawartość pliku ${file} nie pasuje do oczekiwanego wzorca.`,
     invalidRegex: (file) => `Nieprawidłowy wzorzec regex dla ${file}.`,
     dockerBuildOk: "Build zakończony: dziennik nie zawiera żadnego błędu.",
+    kubectlApplyOk: "Apply zakończony: klaster przyjął manifesty.",
   },
   exercises: {
     pageTitle: "Ćwiczenia programistyczne",
@@ -207,6 +208,13 @@ export const pl: Messages = {
     hint: "Ten sam przebieg co lokalne docker build: odczyt Dockerfile, wysłanie kontekstu, warstwy i eksport obrazu. Demon tu nie działa, Vercel nie buduje obrazu naprawdę.",
     run: "Uruchom build",
     running: "Build w toku",
+    prompt: (command) => command,
+  },
+  kubectlApply: {
+    header: "kubectl apply — dziennik klastra",
+    hint: "Ten sam przebieg co kubectl apply -f . na klastrze kind lub RKE2: odczyt manifestów, walidacja API i tworzenie obiektów. Klaster tu nie działa, Vercel nie stosuje obiektów naprawdę.",
+    run: "Uruchom kubectl apply",
+    running: "Apply w toku",
     prompt: (command) => command,
   },
 };

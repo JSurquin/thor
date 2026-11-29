@@ -14,6 +14,7 @@ import suzRancherData from "@/data/exercises-suz-rancher.json";
 import { TEMPLATES, type TemplateId } from "./templates";
 import { BASH_TERMINAL_SHELL_JS } from "./bash-exercise-assets";
 import { dockerBuildMode, exerciseChecksDockerBuild, lintDockerProject } from "./docker-build";
+import { exerciseChecksKubectlApply, lintKubectlApply } from "./kubectl-apply";
 import {
   resolveExerciseRuntime,
   exerciseUsesTerminalPreview,
@@ -152,6 +153,14 @@ export function validateExerciseWithMessages(
       report.ok
         ? { ok: true, message: msg.dockerBuildOk }
         : { ok: false, message: report.error ?? msg.dockerBuildOk }
+    );
+  }
+  if (exerciseChecksKubectlApply(exercise)) {
+    const report = lintKubectlApply(files);
+    results.push(
+      report.ok
+        ? { ok: true, message: msg.kubectlApplyOk }
+        : { ok: false, message: report.error ?? msg.kubectlApplyOk }
     );
   }
   for (const rule of exercise.validation) {
