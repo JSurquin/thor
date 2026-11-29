@@ -416,6 +416,7 @@ function parseDockerfile(source: string):
     }
     if (instruction.name !== "FROM") {
       if (!current) {
+        if (instruction.name === "ARG") continue;
         const message = `dockerfile parse error on line ${instruction.line}: ${instruction.name} must follow a FROM`;
         return { ok: false, message, frame: errorFrame(physical, instruction.line) };
       }
