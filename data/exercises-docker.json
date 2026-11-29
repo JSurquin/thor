@@ -6,7 +6,7 @@
     "level": "debutant",
     "order": 100,
     "entryFile": "/Dockerfile",
-    "instructions": "## Objectif\nDans `Dockerfile`, remplacez l'image de base par **nginx:alpine** (ligne `FROM`).\n\nAlpine est une distribution Linux minimale (~5 Mo), idéale pour des images de production légères.",
+    "instructions": "## Objectif\nDans `Dockerfile`, remplace l'image Node par **nginx:alpine**.\n\nCette image sert des fichiers statiques. Elle ne contient ni Node ni npm : un `RUN npm` s'arrête avec `npm: not found`. Retire donc les lignes `WORKDIR`, `COPY`, `RUN` et `CMD` du fichier de départ, et expose le port **80**.\n\nExemple :\n\n```\nFROM nginx:alpine\nEXPOSE 80\n```",
     "validation": [
       {
         "type": "contains",
@@ -15,8 +15,8 @@
         "successMessage": "Image nginx:alpine utilisée."
       }
     ],
-    "hint": "Remplacez `FROM node:20-alpine` par `FROM nginx:alpine`.",
-    "solutionSummary": "FROM nginx:alpine",
+    "hint": "Garde seulement `FROM nginx:alpine` et `EXPOSE 80`. Retire les lignes `RUN npm`.",
+    "solutionSummary": "FROM nginx:alpine\nEXPOSE 80",
     "templateId": "docker",
     "runtime": {
       "kind": "simulated",

@@ -48,6 +48,19 @@ describe("lintDockerProject image", () => {
     expect(textOf(report)).toContain("ERROR: failed to solve:");
   });
 
+  it("refuse npm sur nginx:alpine, comme le démon", () => {
+    const report = lintDockerProject(
+      {
+        ...context,
+        "/Dockerfile": "FROM nginx:alpine\nCOPY package*.json ./\nRUN npm ci --omit=dev\n",
+      },
+      "image",
+    );
+    expect(report.ok).toBe(false);
+    expect(textOf(report)).toContain("/bin/sh: npm: not found");
+    expect(report.error).toContain("exit code: 127");
+  });
+
   it("échoue comme Docker si COPY ne trouve pas la source", () => {
     const report = lintDockerProject(
       {

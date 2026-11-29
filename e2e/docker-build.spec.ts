@@ -19,7 +19,7 @@ const CASES: {
     id: "docker-from-alpine",
     file: "Dockerfile",
     command: "docker build -t thor-lab:latest .",
-    edit: (source) => source.replace(/FROM\s+\S+/, "FROM nginx:alpine"),
+    edit: () => "FROM nginx:alpine\nEXPOSE 80\n",
   },
   {
     id: "docker-expose-port",

@@ -174,11 +174,13 @@ function lintImage(files: Record<string, string>): DockerBuildReport {
         }
         lines.push(out(`#${step} DONE 0.0s`));
       } else if (instruction.name === "RUN") {
-        const runError = checkRun(instruction.args, context.paths);
+        const missing = missingRuntime(stage.from, instruction.args);
+        const runError = missing ? [`0.087 /bin/sh: ${missing}: not found`] : checkRun(instruction.args, context.paths);
         if (runError) {
+          const code = missing ? 127 : 1;
           for (const row of runError) lines.push(err(`#${step} ${row}`));
-          lines.push(err(`#${step} ERROR: process "/bin/sh -c ${instruction.args.trim()}" did not complete successfully: exit code: 1`));
-          const message = `failed to solve: process "/bin/sh -c ${instruction.args.trim()}" did not complete successfully: exit code: 1`;
+          lines.push(err(`#${step} ERROR: process "/bin/sh -c ${instruction.args.trim()}" did not complete successfully: exit code: ${code}`));
+          const message = `failed to solve: process "/bin/sh -c ${instruction.args.trim()}" did not complete successfully: exit code: ${code}`;
           lines.push(err(`ERROR: ${message}`));
           return fail(command, lines, message);
         }
@@ -513,6 +515,13 @@ function checkCopy(instruction: Instruction, paths: string[], stages: Stage[]): 
 function matchCopySource(path: string, source: string): boolean {
   if (source.includes("*") || source.includes("?")) return globToRegExp(source).test(path);
   return path === source;
+}
+
+function missingRuntime(image: string, command: string): string | null {
+  const repo = (image.split("/").pop() ?? image).split("@")[0]?.split(":")[0] ?? "";
+  const hasNode = repo === "node" || repo.endsWith("-node");
+  if (hasNode) return null;
+  return command.match(/\b(npm|npx|yarn|pnpm|node)\b/)?.[1] ?? null;
 }
 
 function checkRun(args: string, paths: string[]): string[] | null {
