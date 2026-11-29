@@ -60,8 +60,7 @@ test.describe("parcours élève — exercice HTML", () => {
     await prepareExercisePage(page, "html-titre-couleur");
 
     await selectMonacoFile(page, "index.html");
-    await page.keyboard.press("ControlOrMeta+KeyA");
-    await page.keyboard.insertText(`<!DOCTYPE html>
+    const html = `<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -72,7 +71,14 @@ test.describe("parcours élève — exercice HTML", () => {
   <h1>Marie</h1>
   <p>Modifiez index.html et style.css.</p>
 </body>
-</html>`);
+</html>`;
+    await page.evaluate((content) => {
+      const monaco = (window as unknown as { monaco?: { editor: { getEditors: () => { setValue: (value: string) => void; getValue: () => string }[] } } }).monaco;
+      const editor = monaco?.editor.getEditors()[0];
+      if (!editor) throw new Error("Monaco n'est pas prêt");
+      editor.setValue(content);
+      if (editor.getValue() !== content) throw new Error("Le fichier n'a pas été remplacé");
+    }, html);
 
     await clickValidate(page);
     await waitForCorrectionComplete(page, 2);

@@ -118,12 +118,14 @@ test("ordinateur : redimensionner, agrandir et restaurer les panneaux", async ({
       page
         .locator(".monaco-editor")
         .first()
-        .evaluate((element) =>
-          Math.abs(
+        .evaluate((element) => {
+          const parent = element.parentElement;
+          if (!parent) return 999;
+          return Math.abs(
             element.getBoundingClientRect().height -
-              element.parentElement!.getBoundingClientRect().height,
-          ),
-        ),
+              parent.getBoundingClientRect().height,
+          );
+        }),
     )
     .toBeLessThan(3);
   await page.goto("/playground");
