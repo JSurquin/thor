@@ -73,6 +73,30 @@ describe("lintDockerProject image", () => {
     expect(report.error).toContain('"/missing.txt": not found');
   });
 
+  it("colle au démon sur les erreurs courantes", () => {
+    const expectOk = (dockerfile: string, ok: boolean) => {
+      const report = lintDockerProject({ ...context, "/Dockerfile": dockerfile }, "image");
+      expect(report.ok, report.error).toBe(ok);
+    };
+    expectOk("FROM node:20-alpine\nRUN npm ci\n", false);
+    expectOk("FROM node:20-alpine\nRUN curl -I https://example.com\n", false);
+    expectOk("FROM node:20-alpine\nRUN false\n", false);
+    expectOk("FROM node:20-alpine\nRUN false; echo ok\n", true);
+    expectOk("FROM node:20-alpine\nRUN echo ok && false\n", false);
+    expectOk("FROM node:20-alpine\nRUN false || echo ok\n", true);
+    expectOk("FROM node:20-alpne\n", false);
+    expectOk("FROM nginx:alpine\nEXPOSE 80\n", true);
+    expectOk("FROM node:20-alpine\nRUN exit 1\n", false);
+    expectOk("FROM node:20-alpine\nRUN apk add --no-cache not-a-real-package-xyz\n", false);
+    expectOk("FROM scratch\nRUN echo ok\n", false);
+    expectOk("FROM node:20-alpine\nRUN node -e \"process.exit(2)\"\n", false);
+    expectOk("FROM node:20-alpine\nWORKDIR /app\nCOPY package.json ./\nRUN test -f package.json\n", true);
+    expectOk("FROM node:20-alpine\nRUN ls /no/such\n", false);
+    expectOk("FROM node:20-alpine\nRUN cat /etc/os-release\n", true);
+    expectOk("FROM node:20-alpine\nRUN test -f /bin/sh && mkdir /tmp/lab && test -d /tmp/lab\n", true);
+    expectOk("FROM nginx:alpine\nRUN curl -fsS https://this-host-does-not-exist.invalid\n", false);
+  });
+
   it("refuse npm ci sans package-lock.json dans le contexte", () => {
     const report = lintDockerProject(
       {

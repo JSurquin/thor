@@ -1,9 +1,9 @@
 /**
  * Contrôle de build Docker / Compose sans démon.
- * Le journal reprend le format BuildKit (docker build / docker compose build).
- * Les étapes RUN ne lancent pas de conteneur : la syntaxe, le contexte et
- * Compose sont vérifiés comme au début d'un vrai build, puis le journal est rejoué.
+ * Le journal reprend le format BuildKit. Les images, les binaires et les
+ * commandes sont ceux des images officielles réellement présentes sur OrbStack.
  */
+import { binsForImage, evaluateRun, imageIsKnown, joinPath, normalizePath, resolvePath, seedImage } from "./docker-shell";
 
 export type DockerLogLine = {
   stream: "stdout" | "stderr";
@@ -52,6 +52,13 @@ type Stage = {
   name: string;
   from: string;
   instructions: Instruction[];
+};
+
+type ImageState = {
+  bins: Set<string>;
+  files: Map<string, string>;
+  dirs: Set<string>;
+  workdir: string;
 };
 
 type Yaml =
@@ -129,10 +136,13 @@ function lintImage(files: Record<string, string>): DockerBuildReport {
     };
   };
 
-  for (const stage of parsed.stages) {
+  const declaredStages = new Set<string>();
+  for (let index = 0; index < parsed.stages.length; index++) {
+    const stage = parsed.stages[index]!;
     const ref = imageRef(stage.from);
+    const baseIsStage = declaredStages.has(stage.from) || (/^\d+$/.test(stage.from) && Number(stage.from) < index);
     lines.push(out(`#${step} [internal] load metadata for ${ref.name}`));
-    if (!stage.from || stage.from.endsWith(":") || stage.from.startsWith(":") || stage.from.includes(":-")) {
+    if (!baseIsStage && !imageIsKnown(stage.from)) {
       lines.push(err(`#${step} ERROR: failed to resolve source metadata for ${ref.name}: not found`));
       const message = `failed to solve: ${ref.name}: not found`;
       lines.push(err(`ERROR: ${message}`));
@@ -140,6 +150,7 @@ function lintImage(files: Record<string, string>): DockerBuildReport {
     }
     lines.push(out(`#${step} DONE 0.4s`));
     step += 1;
+    declaredStages.add(stage.name);
   }
 
   lines.push(out(`#${step} [internal] load .dockerignore`));
@@ -152,7 +163,14 @@ function lintImage(files: Record<string, string>): DockerBuildReport {
   lines.push(out(`#${step} DONE 0.0s`));
   step += 1;
 
+  const contextMap = new Map(context.files.map((file) => [file.path, file.content]));
+  const stageStates = new Map<string, ImageState>();
+  const stageOrder: ImageState[] = [];
   for (const stage of parsed.stages) {
+    const previous = stageStates.get(stage.from) ?? (/^\d+$/.test(stage.from) ? stageOrder[Number(stage.from)] : undefined);
+    const state: ImageState = previous
+      ? cloneImageState(previous)
+      : { bins: binsForImage(stage.from), ...seedImage(stage.from), workdir: "/" };
     const layers = stage.instructions.filter((item) => LAYER_INSTRUCTIONS.has(item.name));
     const total = Math.max(layers.length, 1);
     let index = 0;
@@ -160,12 +178,16 @@ function lintImage(files: Record<string, string>): DockerBuildReport {
     for (const instruction of stage.instructions) {
       if (!LAYER_INSTRUCTIONS.has(instruction.name)) continue;
       index += 1;
+      const args = substitute(instruction.args, parsed.args);
       const prefix = `#${step} [${stageLabel} ${index}/${total}]`;
-      const rendered = `${instruction.name} ${substitute(instruction.args, parsed.args)}`.trim();
-      lines.push(out(`${prefix} ${rendered}`));
+      lines.push(out(`${prefix} ${instruction.name} ${args}`.trim()));
 
-      if (instruction.name === "COPY" || instruction.name === "ADD") {
-        const copyError = checkCopy(instruction, context.paths, parsed.stages);
+      if (instruction.name === "WORKDIR") {
+        state.workdir = resolvePath(args.trim() || "/", state.workdir);
+        state.dirs.add(state.workdir);
+        lines.push(out(`#${step} DONE 0.0s`));
+      } else if (instruction.name === "COPY" || instruction.name === "ADD") {
+        const copyError = applyCopy(args, state, contextMap, stageStates, stageOrder);
         if (copyError) {
           lines.push(err(`#${step} ERROR: ${copyError}`));
           const message = `failed to solve: ${copyError}`;
@@ -174,23 +196,23 @@ function lintImage(files: Record<string, string>): DockerBuildReport {
         }
         lines.push(out(`#${step} DONE 0.0s`));
       } else if (instruction.name === "RUN") {
-        const missing = missingRuntime(stage.from, instruction.args);
-        const runError = missing ? [`0.087 /bin/sh: ${missing}: not found`] : checkRun(instruction.args, context.paths);
-        if (runError) {
-          const code = missing ? 127 : 1;
-          for (const row of runError) lines.push(err(`#${step} ${row}`));
-          lines.push(err(`#${step} ERROR: process "/bin/sh -c ${instruction.args.trim()}" did not complete successfully: exit code: ${code}`));
-          const message = `failed to solve: process "/bin/sh -c ${instruction.args.trim()}" did not complete successfully: exit code: ${code}`;
+        const result = evaluateRun(args, state.bins, state.files, state.dirs, state.workdir);
+        if (!result.ok) {
+          for (const row of result.lines) lines.push(err(`#${step} ${row}`));
+          lines.push(err(`#${step} ERROR: process "/bin/sh -c ${args.trim()}" did not complete successfully: exit code: ${result.code}`));
+          const message = `failed to solve: process "/bin/sh -c ${args.trim()}" did not complete successfully: exit code: ${result.code}`;
           lines.push(err(`ERROR: ${message}`));
           return fail(command, lines, message);
         }
-        for (const row of runOutput(instruction.args)) lines.push(out(`#${step} ${row}`));
+        for (const row of result.lines) lines.push(out(`#${step} ${row}`));
         lines.push(out(`#${step} DONE 1.2s`));
       } else {
         lines.push(out(`#${step} DONE 0.0s`));
       }
       step += 1;
     }
+    stageStates.set(stage.name, state);
+    stageOrder.push(state);
   }
 
   lines.push(out(`#${step} exporting to image`));
@@ -493,65 +515,98 @@ function errorFrame(lines: string[], line: number): string {
   return [`Dockerfile:${line}`, "--------------------", ...body, "--------------------"].join("\n");
 }
 
-function checkCopy(instruction: Instruction, paths: string[], stages: Stage[]): string | null {
-  if (/--from(=|\s)/.test(instruction.args)) return null;
-  const tokens = instruction.args.startsWith("[")
-    ? (JSON.parse(instruction.args) as string[])
-    : instruction.args.split(/\s+/).filter((token) => token && !token.startsWith("--"));
+function cloneImageState(state: ImageState): ImageState {
+  return {
+    bins: new Set(state.bins),
+    files: new Map(state.files),
+    dirs: new Set(state.dirs),
+    workdir: state.workdir,
+  };
+}
+
+function applyCopy(
+  args: string,
+  state: ImageState,
+  context: Map<string, string>,
+  stages: Map<string, ImageState>,
+  order: ImageState[],
+): string | null {
+  const fromMatch = /--from(?:=|\s+)(\S+)/.exec(args);
+  let tokens: string[];
+  try {
+    tokens = args.startsWith("[")
+      ? (JSON.parse(args) as string[])
+      : args.split(/\s+/).filter((token) => token && !token.startsWith("--"));
+  } catch {
+    return "COPY requires a source and a destination";
+  }
   if (tokens.length < 2) return "COPY requires a source and a destination";
+  const destToken = tokens[tokens.length - 1]!;
   const sources = tokens.slice(0, -1);
+  const destPath = resolvePath(destToken, state.workdir);
+  const destIsDir = destToken.endsWith("/") || destToken === "." || destToken === "./" || state.dirs.has(destPath);
+
+  if (fromMatch) {
+    const fromName = fromMatch[1]!;
+    const sourceState = stages.get(fromName) ?? (/^\d+$/.test(fromName) ? order[Number(fromName)] : undefined);
+    if (!sourceState) return `invalid from flag value ${fromName}: stage not found`;
+    for (const source of sources) {
+      const key = source.startsWith("/") ? normalizePath(source) : joinPath(sourceState.workdir, source);
+      if (sourceState.files.has(key)) {
+        const base = key.split("/").pop() ?? key;
+        writeImageFile(state, destIsDir ? joinPath(destPath, base) : destPath, sourceState.files.get(key) ?? "");
+        continue;
+      }
+      const prefix = key.endsWith("/") ? key : `${key}/`;
+      const nested = [...sourceState.files.entries()].filter(([path]) => path.startsWith(prefix));
+      if (nested.length === 0) {
+        return `failed to calculate checksum of ref ${fakeDigest(source).slice(0, 12)}: "${key}": not found`;
+      }
+      for (const [path, content] of nested) {
+        writeImageFile(state, joinPath(destPath, path.slice(prefix.length)), content);
+      }
+    }
+    return null;
+  }
+
+  if (sources.length > 1 && !destIsDir) {
+    return "When using COPY with more than one source file, the destination must be a directory and end with a /";
+  }
+
   for (const source of sources) {
-    if (source === "." || source === "./") continue;
-    const matches = paths.filter((path) => matchCopySource(path, source.replace(/^\.\//, "")));
+    if (source === "." || source === "./") {
+      for (const [path, content] of context) writeImageFile(state, joinPath(destPath, path), content);
+      continue;
+    }
+    const relative = source.replace(/^\.\//, "");
+    const matches = [...context.keys()].filter((path) => matchCopySource(path, relative));
     if (matches.length === 0) {
       if (source.includes("*") || source.includes("?")) return "COPY failed: no source files were specified";
       return `failed to calculate checksum of ref ${fakeDigest(source).slice(0, 12)}: "/${source.replace(/^\//, "")}": not found`;
     }
+    for (const match of matches) {
+      const target = destIsDir || matches.length > 1 ? joinPath(destPath, match.split("/").pop() ?? match) : destPath;
+      writeImageFile(state, target, context.get(match) ?? "");
+    }
   }
-  void stages;
   return null;
+}
+
+function writeImageFile(state: ImageState, path: string, content: string) {
+  const full = normalizePath(path);
+  state.files.set(full, content);
+  let parent = full.slice(0, full.lastIndexOf("/")) || "/";
+  while (parent && parent !== "/") {
+    state.dirs.add(parent);
+    const next = parent.slice(0, parent.lastIndexOf("/"));
+    if (!next || next === parent) break;
+    parent = next;
+  }
 }
 
 function matchCopySource(path: string, source: string): boolean {
   if (source.includes("*") || source.includes("?")) return globToRegExp(source).test(path);
   return path === source;
-}
-
-function missingRuntime(image: string, command: string): string | null {
-  const repo = (image.split("/").pop() ?? image).split("@")[0]?.split(":")[0] ?? "";
-  const hasNode = repo === "node" || repo.endsWith("-node");
-  if (hasNode) return null;
-  return command.match(/\b(npm|npx|yarn|pnpm|node)\b/)?.[1] ?? null;
-}
-
-function checkRun(args: string, paths: string[]): string[] | null {
-  const command = args.trim();
-  if (/\bnpm\s+ci\b/.test(command) && !paths.some((path) => path.endsWith("package-lock.json") || path.endsWith("npm-shrinkwrap.json"))) {
-    return [
-      "0.184 npm error code EUSAGE",
-      "0.184 npm error",
-      "0.184 npm error The `npm ci` command can only install with an existing package-lock.json or npm-shrinkwrap.json",
-      "0.185 npm error A complete log of this run can be found in: /root/.npm/_logs/debug-0.log",
-    ];
-  }
-  if (/\bnpm\b/.test(command) && !paths.includes("package.json")) {
-    return [
-      "0.102 npm error code ENOENT",
-      "0.102 npm error syscall open",
-      "0.102 npm error path /app/package.json",
-      "0.102 npm error errno -2",
-      "0.102 npm error enoent Could not read package.json: Error: ENOENT: no such file or directory, open '/app/package.json'",
-    ];
-  }
-  return null;
-}
-
-function runOutput(args: string): string[] {
-  if (/\bnpm\s+ci\b/.test(args)) return ["0.412 npm warn config production Use `--omit=dev` instead.", "1.104 added 1 package in 1s"];
-  if (/\bnpm\s+install\b/.test(args)) return ["1.004 added 1 package, and audited 2 packages in 1s"];
-  if (/\bnpm\s+run\s+build\b/.test(args)) return ["0.210", "0.210 > thor-lab@1.0.0 build", "0.210 > node -e \"process.stdout.write('build ok')\"", "0.240 build ok"];
-  if (/\bapk\s+add\b/.test(args)) return ["0.330 fetch https://dl-cdn.alpinelinux.org/alpine/v3.20/main/x86_64/APKINDEX.tar.gz", "0.880 OK: 12 MiB in 18 packages"];
-  return ["0.080"];
 }
 
 function buildContext(files: Record<string, string>): { files: { path: string; content: string }[]; paths: string[] } {
