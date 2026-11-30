@@ -93,6 +93,48 @@ data:
       "spec:\n      initContainers:\n        - name: init\n          image: busybox\n          command: [\"echo\", \"init done\"]\n      containers:\n",
     );
   }
+  if (id === "k8s-selector-web") {
+    next["/deployment.yaml"] = deployment.replaceAll("app: app", "app: web");
+  }
+  if (id === "k8s-secret-stringdata") {
+    next["/secret.yaml"] = `apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secrets
+type: Opaque
+stringData:
+  password: exemple-formation
+`;
+  }
+  if (id === "k8s-run-as-nonroot") {
+    next["/deployment.yaml"] = deployment.replace(
+      "spec:\n      containers:\n",
+      "spec:\n      securityContext:\n        runAsNonRoot: true\n      containers:\n",
+    );
+  }
+  if (id === "k8s-startup-probe") {
+    next["/deployment.yaml"] = withProbe(deployment, "startupProbe");
+  }
+  if (id === "k8s-network-policy") {
+    next["/networkpolicy.yaml"] = `apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: app-net
+spec:
+  podSelector:
+    matchLabels:
+      app: app
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 80
+`;
+  }
+  if (id === "k8s-job-echo") {
+    next["/job.yaml"] = (next["/job.yaml"] ?? "").replace("todo", "travail termine");
+  }
   return next;
 }
 

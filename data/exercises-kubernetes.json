@@ -674,5 +674,176 @@
         "kubernetes"
       ]
     }
+  },
+  {
+    "id": "k8s-selector-web",
+    "title": "Kubernetes : sélecteur et labels",
+    "description": "Aligner le sélecteur du Deployment et les labels du pod.",
+    "level": "debutant",
+    "order": 225,
+    "entryFile": "/deployment.yaml",
+    "instructions": "## Objectif\nDans `deployment.yaml`, le sélecteur et les labels du pod doivent tous les deux valoir **app: web**.\n\nChangez les deux. Si un seul change, Kubernetes refuse l'apply : le sélecteur ne correspond plus aux labels.",
+    "validation": [
+      {
+        "type": "contains",
+        "file": "/deployment.yaml",
+        "substring": "app: web",
+        "successMessage": "Le label app: web est présent."
+      }
+    ],
+    "templateId": "kubernetes",
+    "runtime": {
+      "kind": "simulated",
+      "image": "kind-node",
+      "capabilities": [
+        "kubernetes"
+      ]
+    }
+  },
+  {
+    "id": "k8s-secret-stringdata",
+    "title": "Kubernetes : Secret stringData",
+    "description": "Créer le Secret app-secrets avec une valeur d'exemple.",
+    "level": "intermediaire",
+    "order": 226,
+    "entryFile": "/secret.yaml",
+    "initialFiles": {
+      "/secret.yaml": "apiVersion: v1\nkind: Secret\nmetadata:\n  name: app-secrets\ntype: Opaque\nstringData: {}\n"
+    },
+    "instructions": "## Objectif\nDans `secret.yaml`, remplissez **stringData** avec la clé **password** et la valeur d'exemple **exemple-formation**.\n\nN'écrivez jamais un vrai mot de passe dans ce fichier.",
+    "validation": [
+      {
+        "type": "contains",
+        "file": "/secret.yaml",
+        "substring": "password:",
+        "successMessage": "La clé password est présente."
+      },
+      {
+        "type": "contains",
+        "file": "/secret.yaml",
+        "substring": "exemple-formation",
+        "successMessage": "La valeur d'exemple est en place."
+      }
+    ],
+    "templateId": "kubernetes",
+    "runtime": {
+      "kind": "simulated",
+      "image": "kind-node",
+      "capabilities": [
+        "kubernetes"
+      ]
+    }
+  },
+  {
+    "id": "k8s-run-as-nonroot",
+    "title": "Kubernetes : runAsNonRoot",
+    "description": "Interdire au pod de démarrer en root.",
+    "level": "intermediaire",
+    "order": 227,
+    "entryFile": "/deployment.yaml",
+    "instructions": "## Objectif\nDans le spec du pod, ajoutez **securityContext** avec **runAsNonRoot: true**. Kubernetes refusera de lancer le conteneur s'il tourne en root.",
+    "validation": [
+      {
+        "type": "contains",
+        "file": "/deployment.yaml",
+        "substring": "runAsNonRoot: true",
+        "successMessage": "Le pod refuse le root."
+      }
+    ],
+    "templateId": "kubernetes",
+    "runtime": {
+      "kind": "simulated",
+      "image": "kind-node",
+      "capabilities": [
+        "kubernetes"
+      ]
+    }
+  },
+  {
+    "id": "k8s-startup-probe",
+    "title": "Kubernetes : startupProbe",
+    "description": "Laisser le temps à l'application de démarrer.",
+    "level": "intermediaire",
+    "order": 228,
+    "entryFile": "/deployment.yaml",
+    "instructions": "## Objectif\nAjoutez une **startupProbe** HTTP sur le port du conteneur, avec le chemin **/**.\n\nElle protège une application lente au démarrage : les autres sondes attendent qu'elle réussisse.",
+    "validation": [
+      {
+        "type": "contains",
+        "file": "/deployment.yaml",
+        "substring": "startupProbe:",
+        "successMessage": "startupProbe configurée."
+      }
+    ],
+    "templateId": "kubernetes",
+    "runtime": {
+      "kind": "simulated",
+      "image": "kind-node",
+      "capabilities": [
+        "kubernetes"
+      ]
+    }
+  },
+  {
+    "id": "k8s-network-policy",
+    "title": "Kubernetes : NetworkPolicy",
+    "description": "N'autoriser que le trafic TCP vers le port 80.",
+    "level": "avance",
+    "order": 229,
+    "entryFile": "/networkpolicy.yaml",
+    "initialFiles": {
+      "/networkpolicy.yaml": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: app-net\nspec:\n  podSelector:\n    matchLabels:\n      app: app\n  policyTypes:\n    - Ingress\n"
+    },
+    "instructions": "## Objectif\nDans `networkpolicy.yaml`, autorisez l'entrée **TCP** sur le port **80** vers les pods **app**.\n\nAjoutez une règle **ingress** avec **port: 80** et **protocol: TCP**.",
+    "validation": [
+      {
+        "type": "contains",
+        "file": "/networkpolicy.yaml",
+        "substring": "port: 80",
+        "successMessage": "Le port 80 est autorisé."
+      },
+      {
+        "type": "contains",
+        "file": "/networkpolicy.yaml",
+        "substring": "protocol: TCP",
+        "successMessage": "Le protocole TCP est précisé."
+      }
+    ],
+    "templateId": "kubernetes",
+    "runtime": {
+      "kind": "simulated",
+      "image": "kind-node",
+      "capabilities": [
+        "kubernetes"
+      ]
+    }
+  },
+  {
+    "id": "k8s-job-echo",
+    "title": "Kubernetes : Job",
+    "description": "Lancer une tâche qui se termine.",
+    "level": "intermediaire",
+    "order": 230,
+    "entryFile": "/job.yaml",
+    "initialFiles": {
+      "/job.yaml": "apiVersion: batch/v1\nkind: Job\nmetadata:\n  name: app-job\nspec:\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n        - name: job\n          image: busybox\n          command: [\"echo\", \"todo\"]\n"
+    },
+    "instructions": "## Objectif\nDans `job.yaml`, la commande du conteneur doit afficher **travail termine**.\n\nGardez **restartPolicy: Never** : un Job s'arrête, il ne redémarre pas comme un Deployment.",
+    "validation": [
+      {
+        "type": "contains",
+        "file": "/job.yaml",
+        "substring": "travail termine",
+        "successMessage": "La commande affiche travail termine."
+      }
+    ],
+    "templateId": "kubernetes",
+    "runtime": {
+      "kind": "simulated",
+      "image": "kind-node",
+      "capabilities": [
+        "kubernetes"
+      ]
+    }
   }
 ]

@@ -24,6 +24,12 @@ export const DOCKER_EXERCISE_IDS = [
   "docker-compose-healthcheck",
   "docker-compose-profiles",
   "docker-compose-build-args",
+  "docker-volume-data",
+  "docker-copy-chown",
+  "docker-run-single-layer",
+  "docker-compose-mem-limit",
+  "docker-compose-user",
+  "docker-compose-depends-healthy",
 ] as const;
 
 /** Correction telle qu'un élève la ferait en suivant l'énoncé, pas un simple ajout du mot-clé. */
@@ -137,6 +143,46 @@ export function solveLikeStudent(id: string, files: Record<string, string>): Rec
           "    build: .\n",
           '    build:\n      context: .\n      args:\n        NODE_VERSION: "20"\n',
         ),
+      );
+    case "docker-volume-data":
+      return patch("/Dockerfile", dockerfile.replace("CMD ", "VOLUME /data\nCMD "));
+    case "docker-copy-chown":
+      return patch("/Dockerfile", dockerfile.replace("COPY . .", "COPY --chown=node:node . ."));
+    case "docker-run-single-layer":
+      return patch(
+        "/Dockerfile",
+        dockerfile.replace(
+          "RUN apk add --no-cache curl\nRUN apk add --no-cache git",
+          "RUN apk add --no-cache curl && apk add --no-cache git",
+        ),
+      );
+    case "docker-compose-mem-limit":
+      return patch("/docker-compose.yml", compose.replace("    build: .\n", "    build: .\n    mem_limit: 256m\n"));
+    case "docker-compose-user":
+      return patch("/docker-compose.yml", compose.replace("    build: .\n", "    build: .\n    user: node\n"));
+    case "docker-compose-depends-healthy":
+      return patch(
+        "/docker-compose.yml",
+        `version: "3.8"
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      redis:
+        condition: service_healthy
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+`,
       );
     default:
       throw new Error(id);

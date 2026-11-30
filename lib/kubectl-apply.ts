@@ -140,7 +140,14 @@ function validateDoc(file: string, body: YamlMap, namespaces: Set<string>): stri
     const spec = asMap(body.spec);
     if (!("podSelector" in spec)) return schema(file, "ValidationError(NetworkPolicy.spec): missing required field \"podSelector\"");
   }
-  if (kind === "Job") return validatePodSpec(file, kind, name, "spec.template.spec", asMap(asMap(asMap(body.spec).template).spec));
+  if (kind === "Job") {
+    const podSpec = asMap(asMap(asMap(body.spec).template).spec);
+    const policy = str(podSpec.restartPolicy);
+    if (policy !== "Never" && policy !== "OnFailure") {
+      return invalid(kind, name, `spec.template.spec.restartPolicy: Required value: valid values are "Never" and "OnFailure"`);
+    }
+    return validatePodSpec(file, kind, name, "spec.template.spec", podSpec);
+  }
   return null;
 }
 
@@ -187,6 +194,12 @@ function validatePodSpec(file: string, kind: string, name: string, prefix: strin
   }
   if ("affinity" in spec && (typeof spec.affinity !== "object" || spec.affinity == null || Array.isArray(spec.affinity))) {
     return schema(file, `ValidationError(${kind}.${prefix}.affinity): invalid type: expected object`);
+  }
+  if ("securityContext" in spec) {
+    const context = asMap(spec.securityContext);
+    if ("runAsNonRoot" in context && typeof context.runAsNonRoot !== "boolean") {
+      return schema(file, `ValidationError(${kind}.${prefix}.securityContext.runAsNonRoot): invalid type: expected boolean`);
+    }
   }
   return null;
 }

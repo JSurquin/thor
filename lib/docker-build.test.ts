@@ -180,6 +180,32 @@ describe("lintDockerProject compose", () => {
     expect(textOf(report)).toContain("No services to build");
   });
 
+  it("refuse une condition depends_on inconnue et une mémoire illisible", () => {
+    const condition = lintDockerProject(
+      {
+        "/docker-compose.yml":
+          "services:\n  app:\n    image: node:20-alpine\n    depends_on:\n      redis:\n        condition: nope\n  redis:\n    image: redis:7-alpine\n",
+      },
+      "compose",
+    );
+    expect(condition.ok).toBe(false);
+    expect(condition.error).toContain("service_healthy");
+    const memory = lintDockerProject(
+      { "/docker-compose.yml": "services:\n  app:\n    image: node:20-alpine\n    mem_limit: lots\n" },
+      "compose",
+    );
+    expect(memory.ok).toBe(false);
+    expect(memory.error).toContain("invalid size");
+    const waiting = lintDockerProject(
+      {
+        "/docker-compose.yml":
+          "services:\n  app:\n    image: node:20-alpine\n    depends_on:\n      redis:\n        condition: service_healthy\n  redis:\n    image: redis:7-alpine\n",
+      },
+      "compose",
+    );
+    expect(waiting.ok, waiting.error).toBe(true);
+  });
+
   it("refuse env_file si le fichier n'est pas dans le projet", () => {
     const report = lintDockerProject(
       {

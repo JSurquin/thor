@@ -620,5 +620,161 @@
         "docker"
       ]
     }
+  },
+  {
+    "id": "docker-volume-data",
+    "title": "Docker : VOLUME des données",
+    "description": "Déclarer le répertoire qui survit au conteneur.",
+    "level": "debutant",
+    "order": 125,
+    "entryFile": "/Dockerfile",
+    "instructions": "## Objectif\nAjoutez **VOLUME /data** avant **CMD**. Ce répertoire porte les données de l'application : il doit pouvoir survivre à la suppression du conteneur.",
+    "validation": [
+      {
+        "type": "contains",
+        "file": "/Dockerfile",
+        "substring": "VOLUME /data",
+        "successMessage": "VOLUME /data déclaré."
+      }
+    ],
+    "templateId": "docker",
+    "runtime": {
+      "kind": "simulated",
+      "capabilities": [
+        "docker"
+      ]
+    }
+  },
+  {
+    "id": "docker-copy-chown",
+    "title": "Docker : COPY --chown",
+    "description": "Donner les fichiers copiés à l'utilisateur node.",
+    "level": "intermediaire",
+    "order": 126,
+    "entryFile": "/Dockerfile",
+    "instructions": "## Objectif\nLa ligne **COPY . .** laisse les fichiers à root. Remplacez-la par **COPY --chown=node:node . .** pour que l'utilisateur node puisse les lire.",
+    "validation": [
+      {
+        "type": "contains",
+        "file": "/Dockerfile",
+        "substring": "COPY --chown=node:node . .",
+        "successMessage": "Les fichiers copiés appartiennent à node."
+      }
+    ],
+    "templateId": "docker",
+    "runtime": {
+      "kind": "simulated",
+      "capabilities": [
+        "docker"
+      ]
+    }
+  },
+  {
+    "id": "docker-run-single-layer",
+    "title": "Docker : un seul RUN",
+    "description": "Installer curl et git dans la même couche.",
+    "level": "intermediaire",
+    "order": 127,
+    "entryFile": "/Dockerfile",
+    "initialFiles": {
+      "/Dockerfile": "FROM node:20-alpine\n\nWORKDIR /app\n\nRUN apk add --no-cache curl\nRUN apk add --no-cache git\n\nCOPY package*.json ./\nRUN npm ci --omit=dev\n\nCOPY . .\nRUN npm run build\n\nEXPOSE 3000\nCMD [\"npm\", \"start\"]\n"
+    },
+    "instructions": "## Objectif\nLes deux lignes **RUN apk add** créent deux couches. Remplacez-les par une seule instruction : **RUN apk add --no-cache curl && apk add --no-cache git**.",
+    "validation": [
+      {
+        "type": "contains",
+        "file": "/Dockerfile",
+        "substring": "RUN apk add --no-cache curl && apk add --no-cache git",
+        "successMessage": "curl et git sont installés dans la même couche."
+      }
+    ],
+    "templateId": "docker",
+    "runtime": {
+      "kind": "simulated",
+      "capabilities": [
+        "docker"
+      ]
+    }
+  },
+  {
+    "id": "docker-compose-mem-limit",
+    "title": "Docker Compose : limite mémoire",
+    "description": "Plafonner la mémoire du service app.",
+    "level": "intermediaire",
+    "order": 128,
+    "entryFile": "/docker-compose.yml",
+    "instructions": "## Objectif\nSous le service **app**, ajoutez **mem_limit: 256m**. Le conteneur ne pourra pas dépasser 256 Mo de mémoire.",
+    "validation": [
+      {
+        "type": "contains",
+        "file": "/docker-compose.yml",
+        "substring": "mem_limit: 256m",
+        "successMessage": "Limite mémoire 256m."
+      }
+    ],
+    "templateId": "docker",
+    "runtime": {
+      "kind": "simulated",
+      "capabilities": [
+        "docker"
+      ]
+    }
+  },
+  {
+    "id": "docker-compose-user",
+    "title": "Docker Compose : utilisateur node",
+    "description": "Démarrer le service app sans root.",
+    "level": "intermediaire",
+    "order": 129,
+    "entryFile": "/docker-compose.yml",
+    "instructions": "## Objectif\nSous le service **app**, ajoutez **user: node**. Le processus du service ne démarre plus en root.",
+    "validation": [
+      {
+        "type": "contains",
+        "file": "/docker-compose.yml",
+        "substring": "user: node",
+        "successMessage": "Le service tourne avec l'utilisateur node."
+      }
+    ],
+    "templateId": "docker",
+    "runtime": {
+      "kind": "simulated",
+      "capabilities": [
+        "docker"
+      ]
+    }
+  },
+  {
+    "id": "docker-compose-depends-healthy",
+    "title": "Docker Compose : attendre Redis sain",
+    "description": "Ne démarrer app qu'après le healthcheck de Redis.",
+    "level": "avance",
+    "order": 130,
+    "entryFile": "/docker-compose.yml",
+    "initialFiles": {
+      "/docker-compose.yml": "version: \"3.8\"\n\nservices:\n  app:\n    build: .\n    ports:\n      - \"3000:3000\"\n    environment:\n      - NODE_ENV=production\n    depends_on:\n      - redis\n  redis:\n    image: redis:7-alpine\n"
+    },
+    "instructions": "## Objectif\nRedis est déjà déclaré, et app dépend de lui sans attendre qu'il réponde.\n\n1. Ajoutez un **healthcheck** à redis dont le test est **redis-cli ping**.\n2. Remplacez le **depends_on** d'app par la forme longue, avec **condition: service_healthy**.\n\nSans ce healthcheck, `docker compose up` refuse de démarrer app : Redis n'a aucun test de santé.",
+    "validation": [
+      {
+        "type": "contains",
+        "file": "/docker-compose.yml",
+        "substring": "service_healthy",
+        "successMessage": "app attend que Redis soit sain."
+      },
+      {
+        "type": "contains",
+        "file": "/docker-compose.yml",
+        "substring": "redis-cli",
+        "successMessage": "Le healthcheck de Redis interroge redis-cli."
+      }
+    ],
+    "templateId": "docker",
+    "runtime": {
+      "kind": "simulated",
+      "capabilities": [
+        "docker"
+      ]
+    }
   }
 ]

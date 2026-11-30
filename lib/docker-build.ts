@@ -335,10 +335,13 @@ function validateCompose(doc: { [key: string]: Yaml }, files: Record<string, str
         }
       }
     }
-    const depends = service.depends_on;
-    const names = depends == null ? [] : Array.isArray(depends) ? depends.map(String) : Object.keys(asMap(depends));
-    for (const target of names) {
-      if (!serviceMap[target]) return `service "${name}" depends on undefined service "${target}"`;
+    const dependsError = validateDependsOn(name, service.depends_on, serviceMap);
+    if (dependsError) return dependsError;
+    if (service.mem_limit != null && !/^\d+(\.\d+)?([kmg]i?b?)?$/i.test(String(service.mem_limit))) {
+      return `'services[${name}].mem_limit' invalid size: '${String(service.mem_limit)}'`;
+    }
+    if (service.user != null && !String(service.user).trim()) {
+      return `services.${name}.user must not be empty`;
     }
     if (service.networks != null) {
       const refs = Array.isArray(service.networks) ? service.networks.map(String) : Object.keys(asMap(service.networks));
@@ -371,6 +374,27 @@ function validateCompose(doc: { [key: string]: Yaml }, files: Record<string, str
       if (build.args != null && (typeof build.args !== "object" || build.args == null)) {
         return `services.${name}.build.args must be a mapping or a list`;
       }
+    }
+  }
+  return null;
+}
+
+function validateDependsOn(name: string, depends: Yaml | undefined, serviceMap: { [key: string]: Yaml }): string | null {
+  if (depends == null) return null;
+  if (Array.isArray(depends)) {
+    for (const target of depends.map(String)) {
+      if (!serviceMap[target]) return `service "${name}" depends on undefined service "${target}"`;
+    }
+    return null;
+  }
+  if (typeof depends !== "object") return `services.${name}.depends_on must be a list or a mapping`;
+  for (const [target, rawDep] of Object.entries(depends)) {
+    if (!serviceMap[target]) return `service "${name}" depends on undefined service "${target}"`;
+    if (rawDep == null || typeof rawDep !== "object" || Array.isArray(rawDep)) continue;
+    const condition = String(asMap(rawDep).condition ?? "");
+    const allowed = ["service_started", "service_healthy", "service_completed_successfully"];
+    if (condition && !allowed.includes(condition)) {
+      return `services.${name}.depends_on.${target}.condition value must be one of '${allowed.join("', '")}'`;
     }
   }
   return null;

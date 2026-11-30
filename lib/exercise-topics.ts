@@ -35,6 +35,9 @@ export function getExerciseTopic(
   if (
     [
       "k8s-secret-env",
+      "k8s-secret-stringdata",
+      "k8s-run-as-nonroot",
+      "k8s-network-policy",
       "k8s-service-account",
       "suz-rancher-kubernetes-avance-secret",
       "suz-rancher-kubernetes-avance-network-policy",

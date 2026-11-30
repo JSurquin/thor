@@ -37,4 +37,19 @@ describe("kubectl apply", () => {
     });
     expect(config.ok, config.error).toBe(false);
   });
+
+  it("refuse un Job sans restartPolicy et un runAsNonRoot qui n'est pas un booléen", () => {
+    const job = lintKubectlApply({
+      "/job.yaml": "apiVersion: batch/v1\nkind: Job\nmetadata:\n  name: app-job\nspec:\n  template:\n    spec:\n      containers:\n        - name: job\n          image: busybox\n",
+    });
+    expect(job.ok, job.error).toBe(false);
+    const root = lintKubectlApply({
+      ...template,
+      "/deployment.yaml": template["/deployment.yaml"]!.replace(
+        "spec:\n      containers:\n",
+        "spec:\n      securityContext:\n        runAsNonRoot: \"yes\"\n      containers:\n",
+      ),
+    });
+    expect(root.ok, root.error).toBe(false);
+  });
 });

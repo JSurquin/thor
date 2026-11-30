@@ -126,6 +126,27 @@ describe.skipIf(!enabled)("build Docker réel via OrbStack", () => {
           mode: "compose",
           files: { "/docker-compose.yml": "services:\n  app:\n    image: nginx:alpine\n    ports:\n      - abc\n" },
         },
+        {
+          name: "compose condition inconnue",
+          mode: "compose",
+          files: {
+            "/docker-compose.yml":
+              "services:\n  app:\n    image: nginx:alpine\n    depends_on:\n      redis:\n        condition: nope\n  redis:\n    image: redis:7-alpine\n",
+          },
+        },
+        {
+          name: "compose memoire illisible",
+          mode: "compose",
+          files: { "/docker-compose.yml": "services:\n  app:\n    image: nginx:alpine\n    mem_limit: lots\n" },
+        },
+        {
+          name: "compose healthy sans healthcheck",
+          mode: "compose",
+          files: {
+            "/docker-compose.yml":
+              "services:\n  app:\n    image: nginx:alpine\n    depends_on:\n      redis:\n        condition: service_healthy\n  redis:\n    image: redis:7-alpine\n",
+          },
+        },
       ];
       const mismatches: string[] = [];
       for (const item of cases) {

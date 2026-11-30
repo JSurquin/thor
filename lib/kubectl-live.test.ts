@@ -85,6 +85,13 @@ spec:
       files: { "/configmap.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: app-config\ndata:\n  APP_ENV: 1\n" },
     });
     cases.push({
+      name: "job sans restartPolicy",
+      files: {
+        "/job.yaml":
+          "apiVersion: batch/v1\nkind: Job\nmetadata:\n  name: app-job\nspec:\n  template:\n    spec:\n      containers:\n        - name: job\n          image: busybox\n          command: [\"echo\", \"todo\"]\n",
+      },
+    });
+    cases.push({
       name: "namespace absent",
       files: {
         "/deployment.yaml": `apiVersion: apps/v1
